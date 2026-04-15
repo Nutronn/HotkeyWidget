@@ -22,6 +22,7 @@ namespace HotkeyWidget {
 
         HotkeyWidgetInstance parent;
         private Guid _parentDevice;
+        private bool _isInitializing = true;
 
         public SettingsUserControl(HotkeyWidgetInstance widget_instance) {
 
@@ -75,7 +76,21 @@ namespace HotkeyWidget {
             UpdateActionList();
             UpdateActionToggledList();
 
+            sendTextEnabledChk.IsChecked = parent.SendTextEnabled;
+            sendTextValueBox.Text = parent.SendTextValue ?? string.Empty;
+            sendTextEnterChk.IsChecked = parent.SendTextPressEnter;
+            UpdateSendTextControls();
+
+            _isInitializing = false;
+
             //actionType.Content = parent.WidgetObject.WidgetManager.GetActionString(_parentDevice, _actionGuid);
+        }
+
+        private void UpdateSendTextControls()
+        {
+            bool controlsEnabled = sendTextEnabledChk.IsChecked == true;
+            sendTextValueBox.IsEnabled = controlsEnabled;
+            sendTextEnterChk.IsEnabled = controlsEnabled;
         }
 
         private void colorSelect_OnClick(object sender, RoutedEventArgs e)
@@ -376,6 +391,32 @@ namespace HotkeyWidget {
 
             parent.SaveSettings();
             parent.UpdateSettings();
+        }
+
+        private void SendTextEnabledChk_OnClick(object sender, RoutedEventArgs e)
+        {
+            if (_isInitializing || parent == null) return;
+
+            parent.SendTextEnabled = sendTextEnabledChk.IsChecked == true;
+            UpdateSendTextControls();
+
+            parent.SaveSettings();
+        }
+
+        private void SendTextValueBox_OnTextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (_isInitializing || parent == null) return;
+
+            parent.SendTextValue = sendTextValueBox.Text ?? string.Empty;
+            parent.SaveSettings();
+        }
+
+        private void SendTextEnterChk_OnClick(object sender, RoutedEventArgs e)
+        {
+            if (_isInitializing || parent == null) return;
+
+            parent.SendTextPressEnter = sendTextEnterChk.IsChecked == true;
+            parent.SaveSettings();
         }
 
         private void clearFile_Click(object sender, RoutedEventArgs e)
